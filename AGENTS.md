@@ -7,3 +7,8 @@
 - `wallet_consume_bonus` BEFORE trigger consumes bonus first on any wallet balance decrease and clamps bonus ≤ balance.
 - Every escrow refund that credits a wallet must restore `bonus_usd` first (capped at `bonus_granted_total_usd`) so bonus credit cannot be laundered into withdrawable cash via fund-then-refund; this includes the leftover-refund updates in the `track` and `manage-manual-events` edge functions.
 - `request_withdrawal` limits withdrawal to `balance - bonus_usd`; the Wallet page mirrors this and shows the locked bonus.
+
+## First-campaign verification
+
+- Create first-campaign verification cases from database triggers at paid commitment boundaries, not from client-side purchase callbacks, so every payment route is covered by one server-authoritative flow.
+- Read the wallet-activation requirement from the shared admin setting through AuthContext and use that state for every access gate, keeping advertiser dashboard and checkout behavior consistent.
