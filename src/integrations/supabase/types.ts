@@ -3690,15 +3690,6 @@ export type Database = {
         Returns: undefined
       }
       end_campaign_early: { Args: { _campaign_id: string }; Returns: Json }
-      ensure_campaign_verification_case: {
-        Args: {
-          _campaign_id?: string
-          _package_order_id?: string
-          _source: string
-          _switch_order_id?: string
-        }
-        Returns: Json
-      }
       evaluate_affiliate_bonus_cycles: {
         Args: Record<PropertyKey, never>
         Returns: number
