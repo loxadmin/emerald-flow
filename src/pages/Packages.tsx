@@ -29,6 +29,7 @@ const PLATFORM_META: Record<string, { label: string; sub: string; Icon: any; pla
 
 import { subtypeLabel, SUBTYPES, type AdvertiserSubtype, type SubtypeGroupSlug } from "@/lib/advertiser-subtypes";
 import { friendlyError, functionError } from "@/lib/errors";
+import { isWalletActivationBlocked } from "@/lib/campaign-verification";
 import SwiftBuyDialog from "@/components/swift/SwiftBuyDialog";
 import { swiftMaxUnits, swiftStartingPrice, tierPriceFor, type SwiftTier, type SwiftAction, type SwiftPkgAction } from "@/lib/swift";
 
@@ -58,7 +59,7 @@ const PENDING_KEY = "karbali_pending_package_purchase";
 const functionErrorMessage = (error: unknown, fallback: string) => functionError(error, fallback);
 
 export default function Packages() {
-  const { user } = useAuth();
+  const { user, walletActivationRequired } = useAuth();
   const [searchParams] = useSearchParams();
   const [packages, setPackages] = useState<Pkg[]>([]);
   const [wallet, setWallet] = useState<WalletInfo | null>(null);
@@ -423,7 +424,7 @@ export default function Packages() {
     };
 
     if (payMethod === "wallet") {
-      if (!wallet?.is_activated) { setBuying(false); return toast.error("Activate your wallet first"); }
+      if (isWalletActivationBlocked(walletActivationRequired, wallet?.is_activated)) { setBuying(false); return toast.error("Activate your wallet first"); }
       if ((wallet?.balance || 0) < grandTotal) { setBuying(false); return toast.error(`Insufficient balance. Need $${grandTotal.toFixed(2)} ($${flatTotal.toFixed(2)} package escrow + $${placementFee.toFixed(2)} placement fee)`); }
       const { data, error } = await supabase.rpc("purchase_package_v2_with_offer" as any, args);
       setBuying(false);

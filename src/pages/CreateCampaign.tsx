@@ -17,6 +17,7 @@ import { clearAiCampaignPrefill, loadAiCampaignPrefill } from "@/lib/ai-campaign
 import PromoMediaUpload, { PromoMediaValue, offerError } from "@/components/PromoMediaUpload";
 import LocationTargeting from "@/components/LocationTargeting";
 import { friendlyError, functionError } from "@/lib/errors";
+import { isWalletActivationBlocked } from "@/lib/campaign-verification";
 
 interface AdminPrices { price_per_download: number; price_per_signup: number; price_per_purchase: number; ad_placement_fee: number; }
 interface Website { id: string; domain: string; is_verified: boolean; }
@@ -27,7 +28,7 @@ const functionErrorMessage = (error: unknown, fallback: string) => functionError
 export default function CreateCampaign() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, walletActivated, advertiserType } = useAuth();
+  const { user, walletActivated, walletActivationRequired, advertiserType } = useAuth();
   const draftParam = searchParams.get("draft");
   const stepParam = searchParams.get("step");
   const [step, setStep] = useState(0);
@@ -279,7 +280,7 @@ export default function CreateCampaign() {
 
   const handleGenerateKey = async () => {
     if (!user) return;
-    if (walletActivated !== true) { toast.error("Activate your wallet first"); navigate("/wallet"); return; }
+    if (isWalletActivationBlocked(walletActivationRequired, walletActivated)) { toast.error("Activate your wallet first"); navigate("/wallet"); return; }
     if (websites.length > 1 && !selectedWebsiteId) { toast.error("Please select a website for this campaign"); return; }
     if (websites.length === 0) { toast.error("Please add and verify a website first"); navigate("/websites"); return; }
     setLoading(true);

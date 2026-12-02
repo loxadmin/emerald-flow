@@ -57,6 +57,7 @@ interface AuthContextType {
   hasCategory: boolean | null;
   categoryStatus: string | null;
   walletActivated: boolean | null;
+  walletActivationRequired: boolean;
   maintenanceMode: boolean;
   advertiserType: string | null;
   advertiserSubtype: string | null;
@@ -73,6 +74,7 @@ const AuthContext = createContext<AuthContextType>({
   hasCategory: null,
   categoryStatus: null,
   walletActivated: null,
+  walletActivationRequired: true,
   maintenanceMode: false,
   advertiserType: null,
   advertiserSubtype: null,
@@ -90,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [hasCategory, setHasCategory] = useState<boolean | null>(null);
   const [categoryStatus, setCategoryStatus] = useState<string | null>(null);
   const [walletActivated, setWalletActivated] = useState<boolean | null>(null);
+  const [walletActivationRequired, setWalletActivationRequired] = useState(true);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [advertiserType, setAdvertiserType] = useState<string | null>(null);
   const [advertiserSubtype, setAdvertiserSubtype] = useState<string | null>(null);
@@ -104,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setHasCategory(null);
     setCategoryStatus(null);
     setWalletActivated(null);
+    setWalletActivationRequired(true);
     setAdvertiserType(null);
     setAdvertiserSubtype(null);
     setBusinessVerified(null);
@@ -155,7 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const [{ data: categoryData }, { data: walletData }, { data: maintenanceData }, { data: profileData }, { data: verificationData }] = await Promise.all([
+      const [{ data: categoryData }, { data: walletData }, { data: maintenanceData }, { data: walletActivationSetting }, { data: profileData }, { data: verificationData }] = await Promise.all([
         supabase
           .from("advertiser_categories")
           .select("status, advertiser_type, advertiser_subtype, category_id")
@@ -170,6 +174,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .from("admin_settings")
           .select("value")
           .eq("key", "maintenance_mode")
+          .maybeSingle(),
+        supabase
+          .from("admin_settings")
+          .select("value")
+          .eq("key", "wallet_activation_required")
           .maybeSingle(),
         supabase
           .from("profiles")
@@ -229,6 +238,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAdvertiserType(derivedType);
       setAdvertiserSubtype((categoryData as any)?.advertiser_subtype || null);
       setWalletActivated(walletData?.is_activated ?? false);
+      setWalletActivationRequired(walletActivationSetting?.value !== "false");
       setMaintenanceMode(maintenanceData?.value === "true");
       setBusinessVerified(((verificationData as any)?.status === "approved"));
 
@@ -351,6 +361,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         hasCategory,
         categoryStatus,
         walletActivated,
+        walletActivationRequired,
         maintenanceMode,
         advertiserType,
         advertiserSubtype,

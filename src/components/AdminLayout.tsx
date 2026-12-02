@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { Button } from "@/components/ui/button";
 import {
-  Shield, BarChart3, Settings, LogOut, Sun, Moon, PenSquare, Users, Layers,
+  Shield, BarChart3, Settings, LogOut, Sun, Moon, PenSquare, Users, Layers, FileCheck2,
   Wallet, Handshake, Menu, X, MessageSquare, Layout, Chrome, Gamepad2, ChevronRight, Send, Package, Flag, Zap, FileSignature, PenTool, GitBranch, Flame, Megaphone, Inbox, ShieldAlert, UserCog,
 } from "lucide-react";
 
@@ -26,6 +26,7 @@ const adminGroups: { label: string; links: { to: string; label: string; icon: an
     label: "Manage",
     links: [
       { to: "/ella/advertisers", label: "Advertisers", icon: Users },
+      { to: "/ella/verifications", label: "Campaign verification", icon: FileCheck2 },
       { to: "/ella/categories", label: "Categories", icon: Layers },
       { to: "/ella/partnerships", label: "Partnerships", icon: Handshake },
       { to: "/ella/wallets", label: "Wallets", icon: Wallet },

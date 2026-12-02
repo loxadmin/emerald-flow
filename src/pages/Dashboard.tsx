@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { isWalletActivationBlocked } from "@/lib/campaign-verification";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,7 +87,7 @@ function pctDelta(series: number[]): number | null {
 }
 
 export default function Dashboard() {
-  const { user, walletActivated, advertiserType } = useAuth();
+  const { user, walletActivated, walletActivationRequired, advertiserType } = useAuth();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [stats, setStats] = useState({ totalEvents: 0, totalSpent: 0, totalClicks: 0, delivered: 0 });
   const [loading, setLoading] = useState(true);
@@ -104,7 +105,7 @@ export default function Dashboard() {
   const [campaignSeries, setCampaignSeries] = useState<Record<string, number[]>>({});
 
   const isOffline = advertiserType === "offline";
-  const needsActivation = !isOffline && walletActivated !== true;
+  const needsActivation = !isOffline && isWalletActivationBlocked(walletActivationRequired, walletActivated);
 
   useEffect(() => {
     if (!user) return;

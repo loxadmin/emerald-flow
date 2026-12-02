@@ -194,7 +194,7 @@ export default function AdminBroadcast() {
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Broadcast Email</h1>
-          <p className="text-sm text-muted-foreground">Send announcements or updates to advertisers</p>
+          <p className="text-sm text-muted-foreground">Send an email directly to selected users or everyone</p>
         </div>
 
         <div className="rounded-xl border border-border bg-card p-6 space-y-4">
@@ -244,7 +244,7 @@ export default function AdminBroadcast() {
             </div>
             <label className="flex items-center gap-2 text-sm cursor-pointer">
               <Checkbox checked={sendToAll} onCheckedChange={v => setSendToAll(!!v)} />
-              <span className="text-foreground">Send to all advertisers ({advertisers.length})</span>
+              <span className="text-foreground">Send to all users ({advertisers.length})</span>
             </label>
           </div>
 
@@ -263,7 +263,7 @@ export default function AdminBroadcast() {
                 {loading ? (
                   <div className="p-8 text-center text-sm text-muted-foreground">Loading…</div>
                 ) : filtered.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-muted-foreground">No advertisers found</div>
+                  <div className="p-8 text-center text-sm text-muted-foreground">No users found</div>
                 ) : filtered.map(a => (
                   <label key={a.id} className="flex items-center gap-3 p-3 hover:bg-muted/30 cursor-pointer">
                     <Checkbox checked={selected.has(a.id)} onCheckedChange={() => toggle(a.id)} />

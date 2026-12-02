@@ -60,3 +60,6 @@ verify_jwt = false
 
 [functions.affiliate-setup]
 verify_jwt = false
+
+[functions.campaign-verification-email]
+verify_jwt = false

@@ -6,7 +6,7 @@ import { useTheme } from "@/lib/theme";
 import { Button } from "@/components/ui/button";
 import { useAiMode } from "@/lib/ai-mode";
 import {
-  LayoutDashboard, Plus, LogOut, Sun, Moon, FileText, Wallet,
+  LayoutDashboard, Plus, LogOut, Sun, Moon, FileText, Wallet, FileCheck2,
   Menu, X, Lock, AlertCircle, Megaphone, Globe, ChevronRight,
   Package, ClipboardList, Zap, Rocket, FileSignature, UserRound, Flame,
 } from "lucide-react";
@@ -15,7 +15,9 @@ import Logo from "@/components/Logo";
 import KarbaliAssistant from "@/components/KarbaliAssistant";
 import KarbaliPersonaIcon from "@/components/KarbaliPersonaIcon";
 import GiftBox from "@/components/GiftBox";
+import CampaignVerificationPrompt from "@/components/CampaignVerificationPrompt";
 import { supabase } from "@/integrations/supabase/client";
+import { isWalletActivationBlocked } from "@/lib/campaign-verification";
 
 type NavLink = {
   to: string;
@@ -38,13 +40,14 @@ const baseAdvertiserLinks: NavLink[] = [
   { to: "/offline/loi/status", label: "Reservation status", icon: ClipboardList, group: "Workspace", onlyForOffline: true },
   { to: "/offline/campaign", label: "Launch campaign", icon: Rocket, group: "Workspace", onlyForOffline: true },
   { to: "/websites", label: "Websites", icon: Globe, hideForEngagement: true, hideForOffline: true, group: "Account" },
+  { to: "/campaign-verification", label: "Campaign verification", icon: FileCheck2, hideForEngagement: true, hideForOffline: true, group: "Account" },
   { to: "/wallet", label: "Wallet", icon: Wallet, group: "Account" },
   { to: "/profile", label: "Profile", icon: UserRound, group: "Account" },
   { to: "/docs", label: "API & Docs", icon: FileText, hideForEngagement: true, hideForOffline: true, group: "Account" },
 ];
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const { user, signOut, walletActivated, categoryStatus, maintenanceMode, advertiserType } = useAuth();
+  const { user, signOut, walletActivated, walletActivationRequired, categoryStatus, maintenanceMode, advertiserType } = useAuth();
 
   const isEngagement = advertiserType === "engagement";
   const isOffline = advertiserType === "offline";
@@ -91,7 +94,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   };
 
 
-  const isWalletNotActivated = walletActivated !== true;
+  const isWalletNotActivated = isWalletActivationBlocked(walletActivationRequired, walletActivated);
   const isCategoryInactive = categoryStatus === "waiting_list";
   const isPageLocked = (path: string) => {
     // Offline advertisers skip wallet/category gates entirely — LOI flow handles gating server-side.
@@ -396,6 +399,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </main>
       </div>
       <KarbaliAssistant />
+      <CampaignVerificationPrompt />
     </div>
   );
 }

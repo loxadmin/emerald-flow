@@ -44,12 +44,30 @@ export default function AdminSettings() {
   const activeGateway = editValues["active_payment_gateway"] || "paystack";
   const isMaintenanceOn = editValues["maintenance_mode"] === "true";
   const isManualModeOn = editValues["manual_mode_enabled"] === "true";
+  const isWalletActivationRequired = editValues["wallet_activation_required"] !== "false";
 
   const toggleMaintenanceMode = async () => {
     const newVal = isMaintenanceOn ? "false" : "true";
     setEditValues({ ...editValues, maintenance_mode: newVal });
     const { error } = await supabase.from("admin_settings").update({ value: newVal, updated_at: new Date().toISOString() }).eq("key", "maintenance_mode");
     if (error) toast.error(friendlyError(error)); else toast.success(`Maintenance mode ${newVal === "true" ? "enabled" : "disabled"}`);
+  };
+
+  const toggleWalletActivationRequirement = async () => {
+    const newVal = isWalletActivationRequired ? "false" : "true";
+    const oldVal = isWalletActivationRequired ? "true" : "false";
+    setEditValues((current) => ({ ...current, wallet_activation_required: newVal }));
+    setSaving(true);
+    const { error } = await supabase.from("admin_settings")
+      .update({ value: newVal, updated_at: new Date().toISOString() })
+      .eq("key", "wallet_activation_required");
+    setSaving(false);
+    if (error) {
+      setEditValues((current) => ({ ...current, wallet_activation_required: oldVal }));
+      toast.error(friendlyError(error));
+    } else {
+      toast.success(newVal === "true" ? "Wallet activation required" : "Wallet activation requirement disabled");
+    }
   };
 
   const setActiveGateway = async (gateway: string) => {
@@ -180,6 +198,21 @@ export default function AdminSettings() {
                   </div>
                 </div>
                 <Switch checked={isMaintenanceOn} onCheckedChange={toggleMaintenanceMode} />
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-border bg-card p-6">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <CreditCard className="h-5 w-5 text-primary" />
+                  <div>
+                    <h3 className="text-sm font-medium text-foreground">Wallet activation requirement</h3>
+                    <p className="max-w-xl text-xs text-muted-foreground">
+                      When on, advertisers must activate their wallet before accessing campaign tools. When off, registered advertisers can use the workspace without activation; campaign purchases still require enough funds.
+                    </p>
+                  </div>
+                </div>
+                <Switch checked={isWalletActivationRequired} onCheckedChange={toggleWalletActivationRequirement} disabled={saving} aria-label="Require wallet activation" />
               </div>
             </div>
 

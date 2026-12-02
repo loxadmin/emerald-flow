@@ -86,7 +86,7 @@ const TYPE_LABEL: Record<string, string> = {
 const isOutflow = (type: string) => ["charge", "debit", "escrow_topup"].includes(type);
 
 export default function WalletPage() {
-  const { user, refreshAccessState } = useAuth();
+  const { user, refreshAccessState, walletActivationRequired } = useAuth();
   const [wallet, setWallet] = useState<WalletData | null>(null);
   const [transactions, setTransactions] = useState<WalletTx[]>([]);
   const [loading, setLoading] = useState(true);
@@ -326,7 +326,7 @@ export default function WalletPage() {
             </MotionWrapper>
 
             {/* Activation */}
-            {!wallet?.is_activated && activationFee !== null && (
+            {!wallet?.is_activated && walletActivationRequired && activationFee !== null && (
               <MotionWrapper delay={0.1}>
                 <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-6">
                   <div className="flex items-start gap-3 mb-4">
@@ -354,7 +354,7 @@ export default function WalletPage() {
 
             {/* Fund + Virtual Account side by side on larger screens */}
             <div className="grid gap-4 sm:grid-cols-2">
-              {wallet?.is_activated && (
+              {(wallet?.is_activated || !walletActivationRequired) && (
                 <MotionWrapper delay={0.1}>
                   <div className="h-full rounded-xl border border-border bg-card p-6">
                     <div className="flex items-center gap-2 mb-1">

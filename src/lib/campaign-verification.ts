@@ -7,6 +7,11 @@ export type CampaignVerificationStatus =
 export const shouldPromptForCampaignVerification = (status: string | null | undefined) =>
   status === "awaiting_documents" || status === "more_info_requested";
 
+export const isWalletActivationBlocked = (
+  activationRequired: boolean,
+  walletActivated: boolean | null | undefined,
+) => activationRequired && walletActivated !== true;
+
 export const campaignVerificationStatusLabel = (status: string) => {
   switch (status) {
     case "awaiting_documents": return "Documents needed";

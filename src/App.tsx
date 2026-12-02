@@ -33,6 +33,7 @@ const CreateEngagementCampaign = lazy(() => import("./pages/CreateEngagementCamp
 const CreateCommerceCampaign = lazy(() => import("./pages/CreateCommerceCampaign"));
 const CreateManualCampaign = lazy(() => import("./pages/CreateManualCampaign"));
 const CampaignDetail = lazy(() => import("./pages/CampaignDetail"));
+const CampaignVerification = lazy(() => import("./pages/CampaignVerification"));
 const CategorySelection = lazy(() => import("./pages/CategorySelection"));
 const Ads = lazy(() => import("./pages/Ads"));
 const Websites = lazy(() => import("./pages/Websites"));
@@ -41,6 +42,7 @@ const Profile = lazy(() => import("./pages/Profile"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminCampaignDetail = lazy(() => import("./pages/AdminCampaignDetail"));
 const AdminCampaigns = lazy(() => import("./pages/AdminCampaigns"));
+const AdminCampaignVerification = lazy(() => import("./pages/AdminCampaignVerification"));
 const AdminOrders = lazy(() => import("./pages/AdminOrders"));
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
 const AdminSettings = lazy(() => import("./pages/AdminSettings"));
@@ -161,6 +163,7 @@ const App = () => (
               <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
               <Route path="/ads" element={<RequireAuth><Ads /></RequireAuth>} />
               <Route path="/websites" element={<RequireAuth><Websites /></RequireAuth>} />
+              <Route path="/campaign-verification" element={<RequireAuth><CampaignVerification /></RequireAuth>} />
               <Route path="/packages" element={<RequireAuth><Packages /></RequireAuth>} />
               <Route path="/packages/orders" element={<RequireAuth><PackageOrders /></RequireAuth>} />
               <Route path="/switch-offers" element={<RequireAuth><SwitchOffers /></RequireAuth>} />
@@ -208,6 +211,7 @@ const App = () => (
               <Route path="/ella/admins" element={<RequireAuth><RequireAdmin><AdminUsers /></RequireAdmin></RequireAuth>} />
               <Route path="/ella/security" element={<RequireAuth><RequireAdmin><AdminSecurity /></RequireAdmin></RequireAuth>} />
               <Route path="/ella/campaigns" element={<RequireAuth><RequireAdmin><AdminCampaigns /></RequireAdmin></RequireAuth>} />
+              <Route path="/ella/verifications" element={<RequireAuth><RequireAdmin><AdminCampaignVerification /></RequireAdmin></RequireAuth>} />
               <Route path="/ella/orders" element={<RequireAuth><RequireAdmin><AdminOrders /></RequireAdmin></RequireAuth>} />
 
               <Route path="/ella/campaigns/:id" element={<RequireAuth><RequireAdmin><AdminCampaignDetail /></RequireAdmin></RequireAuth>} />

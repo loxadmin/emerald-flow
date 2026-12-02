@@ -15,6 +15,7 @@ import { clearAiCampaignPrefill, loadAiCampaignPrefill } from "@/lib/ai-campaign
 import PromoMediaUpload, { PromoMediaValue, offerError } from "@/components/PromoMediaUpload";
 import LocationTargeting from "@/components/LocationTargeting";
 import { friendlyError, functionError } from "@/lib/errors";
+import { isWalletActivationBlocked } from "@/lib/campaign-verification";
 
 interface Website { id: string; domain: string; is_verified: boolean; }
 
@@ -27,7 +28,7 @@ const functionErrorMessage = (error: unknown, fallback: string) => functionError
 export default function CreateCommerceCampaign() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, walletActivated, advertiserType } = useAuth();
+  const { user, walletActivated, walletActivationRequired, advertiserType } = useAuth();
   const draftParam = searchParams.get("draft");
   const stepParam = searchParams.get("step");
   const [step, setStep] = useState(0);
@@ -172,7 +173,7 @@ export default function CreateCommerceCampaign() {
 
   const handleGenerateKey = async () => {
     if (!user) return;
-    if (walletActivated !== true) { toast.error("Activate your wallet first"); navigate("/wallet"); return; }
+    if (isWalletActivationBlocked(walletActivationRequired, walletActivated)) { toast.error("Activate your wallet first"); navigate("/wallet"); return; }
     if (walletBalance < MIN_WALLET_BALANCE) {
       toast.error(`Commerce Ads require a minimum wallet balance of $${MIN_WALLET_BALANCE}. You have $${walletBalance.toFixed(2)}.`);
       return;

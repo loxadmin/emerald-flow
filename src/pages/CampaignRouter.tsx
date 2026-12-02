@@ -4,9 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import DashboardLayout from "@/components/DashboardLayout";
 import MotionWrapper from "@/components/MotionWrapper";
+import { isWalletActivationBlocked } from "@/lib/campaign-verification";
 
 export default function CampaignRouter() {
-  const { user, businessVerified, walletActivated } = useAuth();
+  const { user, businessVerified, walletActivated, walletActivationRequired } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
@@ -14,6 +15,11 @@ export default function CampaignRouter() {
   useEffect(() => {
     if (!user) return;
     const route = async () => {
+      if (isWalletActivationBlocked(walletActivationRequired, walletActivated)) {
+        navigate("/wallet", { replace: true });
+        setLoading(false);
+        return;
+      }
       const draftId = searchParams.get("draft");
       let adType: string | null = null;
 
@@ -88,7 +94,7 @@ export default function CampaignRouter() {
     };
     route();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, navigate, searchParams, businessVerified, walletActivated]);
+  }, [user?.id, navigate, searchParams, businessVerified, walletActivated, walletActivationRequired]);
 
   if (loading) {
     return (
