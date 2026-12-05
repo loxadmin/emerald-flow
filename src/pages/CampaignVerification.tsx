@@ -54,7 +54,7 @@ export default function CampaignVerification() {
       setLoading(false);
       return;
     }
-    const current = row as VerificationCase | null;
+    const current = row as unknown as VerificationCase | null;
     setVerificationCase(current);
     if (current) {
       const { data: rows, error: documentError } = await supabase
@@ -63,7 +63,7 @@ export default function CampaignVerification() {
         .eq("case_id", current.id)
         .order("created_at", { ascending: false });
       if (documentError) toast.error(friendlyError(documentError, "Could not load uploaded documents"));
-      setDocuments((rows || []) as VerificationDocument[]);
+      setDocuments((rows || []) as unknown as VerificationDocument[]);
     } else {
       setDocuments([]);
     }

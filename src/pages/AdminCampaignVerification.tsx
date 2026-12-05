@@ -51,7 +51,7 @@ export default function AdminCampaignVerification() {
       setLoading(false);
       return;
     }
-    const rows = (data || []) as CaseRow[];
+    const rows = (data || []) as unknown as CaseRow[];
     setCases(rows);
     const ids = [...new Set(rows.map((row) => row.advertiser_id))];
     if (ids.length) {
@@ -64,7 +64,7 @@ export default function AdminCampaignVerification() {
       const profileMap: Record<string, Profile> = {};
       ((people || []) as Profile[]).forEach((profile) => { profileMap[profile.id] = profile; });
       setProfiles(profileMap);
-      setDocuments((docs || []) as DocumentRow[]);
+      setDocuments((docs || []) as unknown as DocumentRow[]);
     } else {
       setProfiles({});
       setDocuments([]);
